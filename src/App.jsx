@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { games, situations } from './data/games.js';
 import { Search, Star, ShieldAlert, Users, Clock, MapPin, SlidersHorizontal } from 'lucide-react';
 
@@ -16,6 +16,7 @@ function App() {
   const [lowRisk, setLowRisk] = useState(false);
   const [selectedGame, setSelectedGame] = useState(null);
   const [favorites, setFavorites] = useState(getSavedFavorites);
+  const gamesListRef = useRef(null);
 
   const recommendedIds = selectedSituation !== 'all' ? situations[selectedSituation]?.ids || [] : [];
 
@@ -55,6 +56,13 @@ function App() {
     localStorage.setItem('shm_favorites', JSON.stringify(next));
   }
 
+  function selectSituation(key) {
+    setSelectedSituation(key);
+    window.requestAnimationFrame(() => {
+      gamesListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
   const currentSituation = selectedSituation !== 'all' ? situations[selectedSituation] : null;
 
   return (
@@ -73,7 +81,7 @@ function App() {
         <div className="situation-grid">
           <button
             className={`situation-card ${selectedSituation === 'all' ? 'active' : ''}`}
-            onClick={() => setSelectedSituation('all')}
+            onClick={() => selectSituation('all')}
           >
             <strong>Все игры</strong>
             <span>Показать всю короткую подборку</span>
@@ -82,7 +90,7 @@ function App() {
             <button
               key={key}
               className={`situation-card ${selectedSituation === key ? 'active' : ''}`}
-              onClick={() => setSelectedSituation(key)}
+              onClick={() => selectSituation(key)}
             >
               <strong>{item.label}</strong>
               <span>{item.goal}</span>
@@ -110,7 +118,7 @@ function App() {
         </div>
       )}
 
-      <main className="games-list">
+      <main className="games-list" ref={gamesListRef}>
         {filteredGames.map((game) => (
           <article className="game-card" key={game.id}>
             <div className="game-card-header">
